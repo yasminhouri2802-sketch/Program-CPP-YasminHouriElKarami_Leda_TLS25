@@ -1,0 +1,23 @@
+#include <iostream>
+using namespace std;
+
+string warnaLampu(int detik) {
+    int durasiHijau = 20, durasiKuning = 3, durasiMerah = 80;
+    int totalSiklus = durasiHijau + durasiKuning + durasiMerah;
+
+    // Offset: pada detik 45 mulai kuning, artinya siklus tidak mulai dari hijau
+    int offset = 45; // posisi referensi
+    int posisi = (detik - offset) % totalSiklus;
+    if (posisi < 0) posisi += totalSiklus;
+
+    if (posisi < durasiKuning) return "Kuning";               // 0–2
+    else if (posisi < durasiKuning + durasiMerah) return "Merah"; // 3–82
+    else return "Hijau";                                      // 83–102
+}
+
+int main() {
+    int detik[] = {80, 135, 150, 212};
+    for (int i = 0; i < 4; i++) {
+        cout << "Detik ke-" << detik[i] << " : " << warnaLampu(detik[i]) << endl;
+    }
+}
