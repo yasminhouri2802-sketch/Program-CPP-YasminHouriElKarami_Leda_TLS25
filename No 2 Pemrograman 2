@@ -1,0 +1,113 @@
+#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+string reverseManual(const string &s) {
+    string r = "";
+    for (int i = (int)s.length() - 1; i >= 0; --i) r += s[i];
+    return r;
+}
+
+// Buat password dari kata asli
+string makePassword(const string &word) {
+    // kumpulkan konsonan (tetap urutannya dari kiri ke kanan)
+    string consonants = "";
+    for (char ch : word) {
+        char low = tolower(ch);
+        if (!(low=='a' || low=='i' || low=='u' || low=='e' || low=='o'))
+            consonants += ch;
+    }
+    // balik konsonan
+    string revCon = reverseManual(consonants);
+
+    // ASCII huruf pertama (gunakan char asli, menjaga case)
+    if (word.empty()) return "";
+    int asciiCode = int(word[0]);
+    string code = to_string(asciiCode);
+
+    // sisipkan kode di tengah (integer division)
+    int mid = revCon.length() / 2;
+    string result = revCon.substr(0, mid) + code + revCon.substr(mid);
+    return result;
+}
+
+// Dekode password: kembalikan "partial" kata asli (konsonan urut + pastikan huruf pertama)
+string decodePassword(const string &password) {
+    string left = "", right = "", num = "";
+
+    // pisahkan bagian sebelum angka, angka berkelanjutan, dan sisanya
+    for (char c : password) {
+        if (isdigit(c)) num += c;
+        else if (num.empty()) left += c;
+        else right += c;
+    }
+
+    if (num.empty()) {
+        // tidak ada angka ditemukan -> tidak valid menurut format
+        return "[Format sandi tidak valid: tidak ada kode ASCII di tengah]";
+    }
+
+    // gabungkan bagian non-digit untuk mendapat revConsonants (hasil yang di-reverse awalnya)
+    string revConsonants = left + right;
+    string originalConsonants = reverseManual(revConsonants); // ini berisi konsonan asli dalam urutan semula
+
+    // tentukan char dari ASCII
+    int asciiCode = stoi(num);
+    char firstChar = char(asciiCode);
+
+    // hindari duplikasi: jika originalConsonants sudah dimulai dengan firstChar,
+    // maka cukup kembalikan originalConsonants; kalau tidak, tambahkan firstChar di depan.
+    string partial;
+    if (!originalConsonants.empty() && originalConsonants[0] == firstChar) {
+        partial = originalConsonants;
+    } else {
+        partial = string(1, firstChar) + originalConsonants;
+    }
+
+    return partial;
+}
+
+int main() {
+    // Contoh pembuatan sandi
+    cout << "=== Contoh pembuatan sandi ===\n";
+    string w1 = "banana";
+    string w2 = "Jakarta";
+    string w3 = "TANGERANG";
+    cout << w1 << " -> " << makePassword(w1) << "\n";
+    cout << w2 << " -> " << makePassword(w2) << "\n";
+    cout << w3 << " -> " << makePassword(w3) << "\n\n";
+
+    // Contoh dekode sandi (menghasilkan partial original)
+    cout << "=== Contoh dekode sandi ===\n";
+    string p1 = "nn98b";
+    string p2 = "tr74kJ";
+    string p3 = "GNR84GNT";
+    string p4 = "nm71rG"; // dari soal
+    cout << p1 << " -> " << decodePassword(p1) << "\n";
+    cout << p2 << " -> " << decodePassword(p2) << "\n";
+    cout << p3 << " -> " << decodePassword(p3) << "\n";
+    cout << p4 << " -> " << decodePassword(p4) << "\n\n";
+
+    // Interaktif (opsional): pengguna bisa memasukkan kata untuk dibuat sandi
+    cout << "=== Interaktif: buat atau decode sandi ===\n";
+    cout << "Masukkan 1 untuk buat sandi, 2 untuk decode sandi, 0 untuk keluar: ";
+    int choice;
+    while (cin >> choice && choice != 0) {
+        if (choice == 1) {
+            cout << "Ketik kata asli: ";
+            string s; cin >> ws; getline(cin, s);
+            cout << "Sandi: " << makePassword(s) << "\n";
+        } else if (choice == 2) {
+            cout << "Ketik sandi: ";
+            string s; cin >> ws; getline(cin, s);
+            cout << "Partial kata asli (konsonan + huruf pertama jika perlu): " << decodePassword(s) << "\n";
+        } else {
+            cout << "Pilihan tidak dikenali\n";
+        }
+        cout << "\nMasukkan 1 (buat) / 2 (decode) / 0 (keluar): ";
+    }
+
+    cout << "Selesai.\n";
+    return 0;
+}
